@@ -323,10 +323,14 @@ function loadSheet(){if(!SHEET)return;fetch(SHEET).then(function(r){if(!r.ok)thr
  if(d.cats.length){S.cats=d.cats;if(cur>=S.cats.length)cur=0}if(d.gal.length)S.gal=d.gal;
  Object.keys(d.ct).forEach(function(x){if(k[x]&&d.ct[x])S.ct[k[x]]=d.ct[x]});S.ct.wa=String(S.ct.wa).replace(/\D/g,'');
  render();gal();contact();dc();bmq()}).catch(function(){})}
-(function(){var b=$('mus'),a=new Audio(),on=false;a.loop=true;a.volume=.35;a.preload='none';a.src='musik.mp3';
- fetch('musik.mp3',{method:'HEAD'}).then(function(r){if(r.ok)b.hidden=false}).catch(function(){});
+(function(){var b=$('mus'),a=new Audio(),on=false,asked=false,AUTO=true;a.loop=true;a.volume=.35;a.preload='none';a.src='musik.mp3';
+ function st(k){try{return localStorage.getItem(k)}catch(e){return null}}function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
  function set(v){on=v;b.classList.toggle('on',v);b.setAttribute('aria-label',v?'Jeda musik':'Putar musik')}
- b.onclick=function(){if(a.paused){var p=a.play();if(p&&p.then)p.then(function(){set(true)}).catch(function(){})}else{a.pause();set(false)}};
+ function go(){var p=a.play();if(p&&p.then)p.then(function(){set(true)}).catch(function(){set(false);toast('Musik belum bisa diputar. Coba tekan tombol musik lagi.')});else set(true)}
+ a.addEventListener('error',function(){set(false);toast('File musik.mp3 tidak bisa dimuat')});
+ fetch('musik.mp3',{method:'HEAD'}).then(function(r){if(r.ok)b.hidden=false}).catch(function(){b.hidden=false});
+ b.onclick=function(){asked=true;if(a.paused){sv('musik','on');go()}else{a.pause();set(false);sv('musik','off')}};
+ if(AUTO&&st('musik')!=='off'){var first=function(e){if(b.hidden||b.contains(e.target))return;document.removeEventListener('pointerdown',first);document.removeEventListener('keydown',first);if(!asked&&a.paused)go()};document.addEventListener('pointerdown',first);document.addEventListener('keydown',first)}
  document.addEventListener('visibilitychange',function(){if(document.hidden){if(!a.paused)a.pause()}else if(on&&a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){})}});
 })();
 render();gal();contact();dc();loadSheet();
